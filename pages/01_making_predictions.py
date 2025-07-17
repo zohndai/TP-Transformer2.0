@@ -134,7 +134,7 @@ def get_thred(ros, method):
 		return default_thred
 		
 st.set_page_config(
-    page_title="TP-Transformer ∙ Making predictions",    
+    page_title="TP-Transformer2.0 ∙ Making predictions",    
     page_icon="logo2.png",        
     layout="wide",                
     initial_sidebar_state="auto"
@@ -214,7 +214,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-@st.dialog("How Can I Use TP-Transformer?", width='large')
+@st.dialog("How Can I Use TP-Transformer2.0?", width='large')
 def show_video(video_url):
     
     if "bilibili.com" in video_url:
@@ -242,7 +242,7 @@ with st.sidebar:
 	f"""
 	<div style='display: flex; align-items: center;'>
 	    <img src='{image_url}' style='width: 45px; height: 45px; margin-right: 5px;'>
-	    <h1 style='margin: 0;'>TP-Transformer</h1>
+	    <h1 style='margin: 0;'>TP-Transformer2.0</h1>
 	</div>
 	""",
 	unsafe_allow_html=True,
