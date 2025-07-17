@@ -713,7 +713,7 @@ def run_pathway_prediction():
 			args_tsl = ['-model', '', \
 						'-src', 'src.txt', \
 						'-output', 'predictions.txt', \
-						'-n_best', '5', \
+						'-n_best', '10', \
 						'-beam_size', '10', \
 						'-max_length', '300', \
 						'-batch_size', '64']
@@ -734,8 +734,10 @@ def run_pathway_prediction():
 				header=None, names=["confidence"]
 			)
 			smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
-			if len(smis_li) != 5:
+			if len(smis_li) < 5:
 				smis_li += [""] * (5 - len(smis_li))
+			if len(smis_li) > 5:
+				smis_li = smis_li[:5]
 			# 生成结构卡片信息
 			step_structs = []
 			# thresholds
