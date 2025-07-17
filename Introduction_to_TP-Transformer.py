@@ -115,7 +115,7 @@ today = datetime.datetime.today()
 this_year = today.year
 
 st.set_page_config(
-    page_title="TP-Transformer ∙ Introduction ",    
+    page_title="TP-Transformer2.0 ∙ Introduction ",    
     page_icon="logo2.png",        
     layout="wide",                
     initial_sidebar_state="collapsed" 
@@ -445,7 +445,7 @@ with st.sidebar:
     f"""
     <div style='display: flex; align-items: center;'>
         <img src='{image_url}' style='width: 45px; height: 45px; margin-right: 10px;'>
-        <h1 style='margin: 0;'>TP-Transformer</h1>
+        <h1 style='margin: 0;'>TP-Transformer2.0</h1>
     </div>
     """,
     unsafe_allow_html=True,
@@ -1015,7 +1015,7 @@ with st.container():
     st.markdown(
     """
     <div class="header-content" style="padding: 0 !important; margin: 0 !important;">
-        <h1 class="name">TP-TRANSFORMER</h1>
+        <h1 class="name">TP-TRANSFORMER2.0</h1>
     </div>
     """,
     unsafe_allow_html=True)
@@ -1029,7 +1029,7 @@ with st.container():
         "Learn, Predict, and Interpret Chemical Fate"
     ])
 
-    if st.button("About TP-Transformer"):
+    if st.button("About TP-Transformer2.0"):
         st.session_state.show_animation = not st.session_state.show_animation
         st.session_state.show_introduction = not st.session_state.show_introduction
         if st.session_state.show_introduction:
@@ -1037,8 +1037,8 @@ with st.container():
 
                 code_dict = {
                     "Citation": cite_text,
-                    "pip": "pip install tp-transformer(Upcoming)",
-                    "conda": "conda install tp-transformer -c conda-forge(Upcoming)"
+                    "pip": "pip install tp-transformer2.0(Upcoming)",
+                    "conda": "conda install tp-transformer2.0 -c conda-forge(Upcoming)"
                 }
 
                 codebox(code_dict, "Citation")
