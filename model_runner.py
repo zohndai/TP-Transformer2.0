@@ -27,7 +27,7 @@ MAX_WAIT_SECONDS = 150
 
 # 模型集合
 model_collec = {"256":"fine_tune_step_49320_aop_plus_photo_best.pt", "512": "fine_tune_step_44460_best-512.pt", "molecular_transformer":"molecular-transformer.pt"} 
-model_ver_collec = {"256":"20250608-1.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"} 
+model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"} 
 
 @st.cache_data(show_spinner="Downloading model...")
 def download_model_from_hgf(file_id: str, model_name: str,) -> str:
@@ -134,7 +134,7 @@ def predict_with_lock(model_select, opt_tsl):
                 model_select
             )
             message_container = st.empty()
-            message_container.text("🚀 Model is ready!  Model version:TP-Transformer-%s"%(model_ver_collec[model_select] + "-dm-" + model_select))
+            message_container.text("🚀 Model is ready!  Model version:TP-Transformer-%s"%(model_ver_collec[model_select]))
            
             fields, model, model_opt = load_tp_transformer_model(opt_tsl, model_path)
             # st.warning("this is 5///")
