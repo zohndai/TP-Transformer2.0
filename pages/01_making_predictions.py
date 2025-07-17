@@ -381,7 +381,7 @@ def display_structure_board():
                 thresh = thresholds[idx] if idx < len(thresholds) else thresholds[-1]
                 color = "#00ff00" if struct["score"] >= thresh else "#ff9900"
                 st.markdown(
-                    f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}%</span>",
+                    f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}</span>",
                     unsafe_allow_html=True
                 )
                 btn_label = "✅" if struct["selected"] else "✖️"
@@ -420,7 +420,7 @@ def display_structure_board():
                     thresh = thresholds[struct['top_idx']-1] if struct['top_idx'] <= len(thresholds) else thresholds[-1]
                     color = "#00ff00" if struct["score"] >= thresh else "#ff9900"
                     st.markdown(
-                        f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}%</span>",
+                        f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}</span>",
                         unsafe_allow_html=True
                     )
                     btn_label = "✅" if struct["selected"] else "✖️"
@@ -1019,7 +1019,7 @@ def run():
 			conf_cols[i].markdown(
 				f"""
 			    <div style='
-       				text-align: center;color:{color};font-family: monospace;'> confidence: {confid['confidence'][i] * 100:.1f}%
+       				text-align: center;color:{color};font-family: monospace;'> confidence: {confid['confidence'][i] * 100:.1f}
        				</div>
 			    """,
 			unsafe_allow_html=True
