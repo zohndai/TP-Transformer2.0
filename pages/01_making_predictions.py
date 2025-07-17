@@ -7,19 +7,18 @@ import numpy as np
 import rdkit
 from rdkit import Chem
 from rdkit.Chem import AllChem, Draw
-#import cirpy
+
 import torch
-from rdkit.Chem import Draw
-#import matplotlib.pyplot as plt
 import os
-# import gdown
+import tempfile
+
 from huggingface_hub import hf_hub_download
 import datetime
 import time
 import codecs
 import glob
 import gc
-import torch
+
 from collections import Counter, defaultdict
 from onmt.utils.logging import init_logger, logger
 from onmt.utils.misc import split_corpus
@@ -39,29 +38,31 @@ from onmt.utils.misc import split_corpus
 import re
 from PIL import Image
 from model_runner import predict_with_lock
+import base64
+from rdkit.Chem import rdMolDescriptors
 
 this_year = datetime.datetime.today().year
 
 model_collec = {"256":"fine_tune_step_49320_aop_plus_photo_best.pt", "512": "fine_tune_step_44460_best-512.pt", "molecular_transformer":"molecular-transformer.pt"} 
 model_ver_collec = {"256":"20250608-1.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"}
-
+model_select = "256"
 def check_atomsymbol(src_symbols: list, pro_smi: str) -> bool:
-    try:
-        pro_mol = Chem.MolFromSmiles(pro_smi)
-        fig = Draw.MolToImage(pro_mol)
-        for symbol in (symbols := list(set([atom.GetSymbol() for atom in pro_mol.GetAtoms()]))):
-            print(symbol)
-            if symbol not in src_symbols:
-                return False
-        return True
-    except:
-        return True
+	try:
+		pro_mol = Chem.MolFromSmiles(pro_smi)
+		fig = rdkit.Chem.Draw.MolToImage(pro_mol)
+		for symbol in (symbols := list(set([atom.GetSymbol() for atom in pro_mol.GetAtoms()]))):
+			# print(symbol)
+			if symbol not in src_symbols:
+				return False
+		return True
+	except:
+		return True
 
 def smi_tokenize(smi):
     pattern = "(\[[^\]]+]|Br?|Cl?|su|OM|D|N|O|S|P|F|I|b|c|n|o|s|p|\(|\)|\.|=|#|-|\+|\\\\|\/|:|~|@|\?|>|\*|\$|\%[0-9]{2}|[0-9]|MW|u|v|r|l|E|US|heat|<|_)"
     compiled_pt = re.compile(pattern)
     tokens = [token for token in compiled_pt.findall(smi)]
-    #assert smi == ''.join(tokens)
+
     return " ".join(tokens)
 def cano_smi(smi):
 	if not smi:
@@ -75,87 +76,6 @@ def cano_smi(smi):
 			smi_list[i] = smi_list[i]		
 	cano_smiles = ".".join(smi_list)
 	return cano_smiles	      
-
-# @st.cache_data
-# def load_model(model_name, cache_dir="models"): 
-#     repo_name = "zohndai/tp_transformer-oxi-photo"
-#     model_path = hf_hub_download(repo_id=repo_name, filename=model_name, cache_dir=cache_dir)
-#     return model_path
-	
-# @st.cache_data
-# def download(dimension):
-# 	# name = 'Chem_Oxi_photo'
-# 	destination_dir = 'models'
-# 	os.makedirs(destination_dir, exist_ok=True)
-	
-# 	message_container = st.empty()
-
-
-	# message_container.text("⏳ Downloading the model... Please waite")
-
-
-    # fd_dict = {
-    #     'fine_tune_step_49320_aop_plus_photo_best.pt': f'{name}_2025_0508'
-    # }
-
-    # for remote_file, local_base_name in fd_dict.items():
-        
-	# 下载模型
-	# remote_file = model_collec[dimension]
-	# model_path = load_model(remote_file, cache_dir=destination_dir)
-	# time.sleep(0.1)
-	# message_container.text("🚀 Model is ready!  Model version:TP-Transformer-%s"%(model_ver_collec[model_select] + "-dm-" + model_select))
-	# return model_path
-
-
-        # # 重命名下载的模型为自定义名称
-        # current_file_path = model_path
-        # new_file_path = os.path.join(destination_dir, local_base_name + ".pt")
-
-        # if not os.path.exists(new_file_path):
-        #     os.rename(current_file_path, new_file_path)
-
-
-# @st.cache_data	
-# def load_test_model(opt, model_path=None):
-#     if model_path is None:
-#         model_path = opt.models[0]
-#     checkpoint = torch.load(model_path, map_location=lambda storage, loc: storage)
-
-#     model_opt = ArgumentParser.ckpt_model_opts(checkpoint['opt'])#加载模型参数
-#     ArgumentParser.update_model_opts(model_opt)
-#     ArgumentParser.validate_model_opts(model_opt)
-#     vocab = checkpoint['vocab']
-#     if inputters.old_style_vocab(vocab):#False
-#         fields = inputters.load_old_vocab(vocab, opt.data_type, dynamic_dict=model_opt.copy_attn)
-#     else:
-#         fields = vocab
-#     model = build_base_model(model_opt, fields, use_gpu(opt), checkpoint, opt.gpu)
-#     if opt.fp32:#False
-#         model.float()
-#     model.eval()
-#     model.generator.eval()
-#     return fields, model, model_opt
-# def build_translator(opt, report_score, logger=None, out_file=None):
-#     log_probs_out_file = None
-#     target_score_out_file = None
-#     if out_file is None:#True
-#         out_file = codecs.open(opt.output, 'w+', 'utf-8')
-        
-#     if opt.log_probs:#False
-#         log_prob_oout_file = codecs.open(opt.ouput + '_log_probs', 'w+', 'utf-8')
-#         target_score_out_file = codecs.open(opt.output + '_gold_score', 'w+', 'utf-8')
-        
-#     load_test_model = onmt.decoders.ensemble.load_test_model if len(opt.models) > 1 else onmt.model_builder.load_test_model
-#     fields, model, model_opt = load_test_model(opt)
-    
-#     scorer = onmt.translate.GNMTGlobalScorer.from_opt(opt)
-    
-#     translator = onmt.translate.Translator.from_opt(
-#         model, fields, opt, model_opt, global_scorer=scorer, out_file=out_file, report_align=opt.report_align, \
-#         report_score=report_score, logger=logger, log_probs_out_file=log_probs_out_file, target_score_out_file=target_score_out_file,
-#     )
-#     return translator
 
 ros_name = ['HO∙','¹O₂','O₃','SO₄∙⁻','O₂∙⁻','3DOM*','MnO₄⁻','HOCl','Fe(VI)',\
 	'Cl∙','ClO⁻','CO₃∙⁻','HFe(VI)','Cl₂','NO₂∙','Cl₂∙⁻','C₂H₃O₃∙','Cu(III)','C₃H₅O₂∙', \
@@ -294,11 +214,11 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-@st.dialog("How Can I Use TP-Transformer?", width=1920)
+@st.dialog("How Can I Use TP-Transformer?", width='large')
 def show_video(video_url):
-    # Bilibili 链接转换为嵌入格式
+    
     if "bilibili.com" in video_url:
-        # 提取视频 ID
+       
         import re
         match = re.search(r"BV\w+", video_url)
         if match:
@@ -316,7 +236,7 @@ def show_video(video_url):
 
 with st.sidebar:
 	image_url = "https://raw.githubusercontent.com/dzh-xh/caches/main/img/atom.gif"
-        # "https://raw.githubusercontent.com/sahirmaharaj/exifa/main/img/Exifa.gif"
+        
 
 	st.markdown(
 	f"""
@@ -332,11 +252,11 @@ with st.sidebar:
 		if bts[0].button("YouTube"):
 			show_video("https://youtu.be/SnTAHz9C_Dw")
 		if bts[1].button("Bilibili"):
-		# 使用专用嵌入格式
+
 			show_video("https://www.bilibili.com/video/BV1FDKEzXEBD/?vd_source=3d9cc17a55b86c61b508fd2d611b27b3")
 	with st.expander("🛠 Prediction Parameters"):
-		model_select=st.selectbox("🎲Select Model Dimension",("256", "512", "molecular_transformer"), 0)
-
+		# model_select=st.selectbox("🎲Select Model Dimension",("256", "512", "molecular_transformer"), 0)
+		prediction_mode =st.selectbox("🎲Select Prediction mode",("single step", "multi-step"), 0)
 		st.subheader('💥Select ROSs that Drive Pollutant Degradation')
 		ros_selct=st.selectbox('What ROSs? If not Sure, Select "Unknown"', ('HO∙','¹O₂','O₃','SO₄∙⁻','O₂∙⁻','3DOM*','MnO₄⁻','HOCl','Fe(VI)',\
 		'Cl∙','ClO⁻','CO₃∙⁻','HFe(VI)','Cl₂','NO₂∙','Cl₂∙⁻','C₂H₃O₃∙','Cu(III)','C₃H₅O₂∙', \
@@ -344,31 +264,16 @@ with st.sidebar:
 		'Cr₂O₇²⁻','Br∙','IO⁻','³OM*', 'C₂H₃O₂∙','HOBr','HSO₅⁻',\
 		'IO₄⁻','Mn₂O₂','HNCl','Br₂','ClO₂∙','NO₃∙','I∙','HO₂⁻','HCO₃∙',\
 		'S₂O₈∙⁻','SO₃∙⁻','IO₃⁻','Fe(III)','NO₂⁺','HOI', 'O', "Unkown"))
-		#st.write('You selected:', ros_selct)
-		#select = st.radio("Please specify the property or activity you want to predict", ('OH radical', 'SO4- radical', 'Koc', 'Solubility','pKd','pIC50','CCSM_H','CCSM_Na', 'Lipo','FreeSolv' ))
+		
 		st.subheader('🧪Which Precursors Generate ROSs')
 		prec = st.text_input("Please enter the SMILES notation for the precursor(s), including the parent oxidant and any activator (if applicable), e.g. 'OO.[Fe+2]' for the fenton reagent H2O2/Fe2+, if not sure, leave this field blank", "")
-		#if prec !='':
-			#st.warning('Invalid chemical name or CAS number of precursors, please check it again or imput SMILES')
-			#st.stop()
-		
+
 		st.subheader("⚡What Energy Input")
 		methd_selct=st.selectbox("Please select the input energy for the ROSs generation",("UV light", "Heat", "Visible light", \
 			       "Microwave", "Electricity", "Ultrasound", "Sunlight", "Infrared", "No energy input"),8)
 		
 		st.subheader('🌡️Enter the Reaction pH')
 		pH_value = st.text_input("Keep two decimal places","")
-	
-		
-	
-	# Display slider for general selection
-	#	pH_value = st.select_slider(
-	#	    'Select a value:',
-	#	    options=[round(x * 0.01, 2) for x in range(000, 1401)],
-	#	    value=st.session_state.value
-	#)
-		
-		# "+" and "-" buttons for fine-tuning
 	
 		st.subheader('⚖️Specify Probability Thresholds')
 		thed_cols1 = st.columns(2)
@@ -393,32 +298,530 @@ with st.sidebar:
 				    help=f"default: {default_values[i]:.9f}"
 				)
 
-
-
-
-
-	
 	with st.expander("☎ Contact Developer"):
 		
 		st.markdown("📧 Email: [zhen.h.dai@outlook.com](mailto:zhen.h.dai@outlook.com)")
-		# st.markdown("📱 Wechat: your_wechat_id")
+
 		st.markdown("📝 [Feedback](https://docs.qq.com/form/page/DVFdraEFYeEdCZEJ6)")
 
 
+def get_blank_img(size=(120, 120), color=0xffffff):
+    return Image.new("RGB", size, color)
+
+def get_blank_img_path(size=(120, 120)):
+    blank_path = os.path.join("images", "pathway_imgs", "blank.png")
+    if not os.path.exists(blank_path):
+        from PIL import Image
+        img = Image.new("RGB", size, 0xffffff)
+        img.save(blank_path)
+    return blank_path
+
+def smiles_to_formula(smiles):
+    from rdkit import Chem
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is not None:
+        return rdMolDescriptors.CalcMolFormula(mol)
+    return ""
+
+def canonicalize_smiles(smiles):
+    try:
+        mol = Chem.MolFromSmiles(smiles)
+        if mol is not None:
+            return Chem.MolToSmiles(mol)
+    except Exception:
+        pass
+    return smiles
+
+def display_structure_board():
+    step = st.session_state["current_step"] - 1  # Current step
+    if step < 0 or step >= len(st.session_state["pathway"]):
+        st.info("No structure to display.")
+        return
+    structures = st.session_state["pathway"][step]
+    if not structures:
+        st.info("No structure to display.")
+        return
+    # thresholds = [0.9, 0.36, 0.3, 0.33, 0.25]
+    img_size = (120, 120)
+    # --- Show initial parent compound (small image + SMILES) ---
+    if "init_mol_smiles" in st.session_state:
+        st.markdown("**Initial parent compound:**")
+        from rdkit import Chem
+        from rdkit.Chem import Draw
+        mol = Chem.MolFromSmiles(st.session_state["init_mol_smiles"])
+        img = rdkit.Chem.Draw.MolToImage(mol, size=img_size) if mol else None
+        col_mother, = st.columns(1)
+        with col_mother:
+            if img is not None:
+                st.image(img, caption="Parent", use_container_width=False)
+            else:
+                st.image(get_blank_img(img_size), caption="Parent", use_container_width=False)
+            st.markdown(
+                f"<span style='font-size:12px; color:#444; font-family:monospace;'><span style='word-break:break-all'>{st.session_state['init_mol_smiles']}</span></span>",
+                unsafe_allow_html=True
+            )
+    # ---
+    # Step 1: all horizontally
+    if step == 0:
+        cols = st.columns(len(structures) if len(structures) >10 else 10) 
+        for i, struct in enumerate(structures):
+            with cols[i]:
+                if struct["img"] is not None:
+                    st.image(struct["img"], caption=f"TOP-{struct['top_idx']}", use_container_width=False)
+                else:
+                    st.image(get_blank_img(img_size), caption=f"TOP-{struct['top_idx']}", use_container_width=False)
+                # st.markdown(
+                #     f"<span style='font-size:12px; color:#444; font-family:monospace;'><span style='word-break:break-all'>{struct['smiles']}</span></span>",
+                #     unsafe_allow_html=True
+                # )
+                idx = struct['top_idx']-1
+                thresh = thresholds[idx] if idx < len(thresholds) else thresholds[-1]
+                color = "#00ff00" if struct["score"] >= thresh else "#ff9900"
+                st.markdown(
+                    f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}%</span>",
+                    unsafe_allow_html=True
+                )
+                btn_label = "✅" if struct["selected"] else "✖️"
+                if st.button(btn_label, key=f"select_{step}_{i}"):
+                    struct["selected"] = not struct["selected"]
+                    st.session_state["pathway"][step][i] = struct
+                    st.rerun()
+    else:
+        # Grouped: each parent one row
+        parent_structs = st.session_state["pathway"][step-1]
+        for parent_idx, parent_struct in enumerate(parent_structs):
+            st.markdown(f"**Parent molecule {parent_idx+1}:**")
+            cols_num = len([1]+[1]*sum(1 for s in structures if s["parent"]==parent_idx))
+            parent_col, *child_cols = st.columns(cols_num if cols_num > 10 else 10)
+            with parent_col:
+                if parent_struct["img"] is not None:
+                    st.image(parent_struct["img"], caption=f"Parent", use_container_width=False)
+                else:
+                    st.image(get_blank_img(img_size), caption=f"Parent", use_container_width=False)
+                # st.markdown(
+                #     f"<span style='font-size:12px; color:#444; font-family:monospace;'><span style='word-break:break-all'>{parent_struct['smiles']}</span></span>",
+                #     unsafe_allow_html=True
+                # )
+            # Find all children
+            children = [s for s in structures if s["parent"] == parent_idx]
+            for j, struct in enumerate(children):
+                with child_cols[j]:
+                    if struct["img"] is not None:
+                        st.image(struct["img"], caption=f"TOP-{struct['top_idx']}", use_container_width=False)
+                    else:
+                        st.image(get_blank_img(img_size), caption=f"TOP-{struct['top_idx']}", use_container_width=False)
+                    # st.markdown(
+                    #     f"<span style='font-size:12px; color:#444; font-family:monospace;'><span style='word-break:break-all'>{struct['smiles']}</span></span>",
+                    #     unsafe_allow_html=True
+                    # )
+                    thresh = thresholds[struct['top_idx']-1] if struct['top_idx'] <= len(thresholds) else thresholds[-1]
+                    color = "#00ff00" if struct["score"] >= thresh else "#ff9900"
+                    st.markdown(
+                        f"<span style='font-size:12px; font-family:monospace; color:{color};'>Confidence: {struct['score']*100:.1f}%</span>",
+                        unsafe_allow_html=True
+                    )
+                    btn_label = "✅" if struct["selected"] else "✖️"
+                    if st.button(btn_label, key=f"select_{step}_{parent_idx}_{j}"):
+                        struct["selected"] = not struct["selected"]
+                        # Find real index in structures
+                        for k, s in enumerate(structures):
+                            if s is struct:
+                                st.session_state["pathway"][step][k] = struct
+                                break
+                        st.rerun()
+
+def get_all_previous_smiles():
+    all_smiles = set()
+    for step_structs in st.session_state.get("pathway", []):
+        for struct in step_structs:
+            all_smiles.add(struct["smiles"])
+    return all_smiles
+
+def predict_next_step():
+	import pandas as pd
+	from rdkit import Chem
+	from rdkit.Chem import Draw
+	from model_runner import predict_with_lock
+	from onmt.utils.parse import ArgumentParser
+	import onmt.opts as opts
+	# model_select = "256"  # Can be customized later
+	step = st.session_state["current_step"] - 1
+	if step < 0 or step >= len(st.session_state["pathway"]):
+		st.warning("No available structure for next-step prediction.")
+		return
+	structures = st.session_state["pathway"][step]
+	# Only keep selected structures
+	structures = [struct for struct in structures if struct["selected"]]
+	st.session_state["pathway"][step] = structures
+	next_step_structs = []
+	# thresholds = [0.9, 0.36, 0.3, 0.33, 0.25]
+	img_size = (120, 120)
+	# Read global reaction conditions
+	# ros_smi = st.session_state.get("ros_smi", "[OH]")
+	# cano_prec = st.session_state.get("cano_prec", "")
+	# methd_token = st.session_state.get("methd_token", "")
+	# pH = st.session_state.get("pH", "")
+	methd_token = methd_tokens[acti_methd.index(methd_selct)]
+	pH = "".join(str(pH_value).split("."))
+	ros_smi = ros_smis[ros_name.index(ros_selct)]
+	ros_mol = Chem.MolFromSmiles(ros_smi) if ros_smi not in ["1O=O", "3OM*", "3DOM*"] else Chem.MolFromSmiles("O=O")
+	ros_atomsymbol = [atom.GetSymbol() for atom in ros_mol.GetAtoms()]
+	try:
+		cano_prec_mol = Chem.MolFromSmiles(prec)
+		cano_prec = Chem.MolToSmiles(cano_prec_mol)
+		prec_atomsymbol = [atom.GetSymbol() for atom in cano_prec_mol.GetAtoms()]
+	except:
+		st.warning(f"⚠️invalid precursors's SMILES: {prec}, please check it again")
+		cano_prec = prec
+		prec_atomsymbol=["C", "O"]
+
+	previous_smiles = get_all_previous_smiles()
+
+
+	for idx, struct in enumerate(structures):
+		if not struct["selected"] or not struct["smiles"]:
+			continue
+		# Rebuild reaction input format
+		try:
+			cano_reactant_mol = Chem.MolFromSmiles(struct["smiles"])
+			cano_reactant = Chem.MolToSmiles(cano_reactant_mol)
+			reactant_atomsymbol = [atom.GetSymbol() for atom in cano_reactant_mol.GetAtoms()]
+		except:
+			st.warning(f"⚠️invalid chemical SMILES:{struct['smiles']}, please check it again")
+		
+		reactant = cano_reactant + "." + ros_smi
+		src = reactant + ">" + cano_prec + "<" + methd_token + "_" + pH
+
+		src_symbol = list(set(reactant_atomsymbol + ros_atomsymbol + prec_atomsymbol))
+
+		input_line = smi_tokenize(src)
+		with open("src.txt", "w") as file:
+			file.write(input_line)
+		# Build prediction args
+		parser_tsl = ArgumentParser(description="translate.py")
+		opts.config_opts(parser_tsl)
+		opts.translate_opts(parser_tsl)
+		args_tsl = ['-model', model_collec[model_select], \
+					'-src', 'src.txt', \
+					'-output', 'predictions.txt', \
+					'-n_best', '5', \
+					'-beam_size', '10', \
+					'-max_length', '300', \
+					'-batch_size', '64']
+		opt_tsl = parser_tsl.parse_args(args_tsl)
+		ArgumentParser.validate_translate_opts(opt_tsl)
+		predict_with_lock(model_select, opt_tsl)
+		dp_smis = pd.read_csv(opt_tsl.output, header=None)
+		confid = pd.read_csv(
+			opt_tsl.output.replace(".txt", "_confidence.csv"),
+			header=None, names=["confidence"]
+		)
+		smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
+		if len(smis_li) != 5:
+			smis_li += [""] * (5 - len(smis_li))
+		for i in range(5):
+			smi_group = smis_li[i]
+			score = float(confid['confidence'][i]) if i < len(confid) else 0.0
+			thresh = thresholds[i] if i < len(thresholds) else thresholds[-1]
+			for single_smi in smi_group.split('.'):
+				single_smi = single_smi.strip()
+				cano_smi = canonicalize_smiles(single_smi)
+				if not cano_smi or cano_smi in previous_smiles:
+					continue
+				# 元素守恒筛选
+				if not check_atomsymbol(src_symbols=src_symbol, pro_smi=cano_smi):
+					continue
+				try:
+					mol = Chem.MolFromSmiles(cano_smi)
+					img = rdkit.Chem.Draw.MolToImage(mol, size=img_size) if mol else None
+				except:
+					img = None
+				selected = score >= thresh
+				next_step_structs.append({
+					"smiles": cano_smi,
+					"score": score,
+					"selected": selected,
+					"parent": idx,
+					"img": img,
+					"top_idx": i+1
+				})
+				previous_smiles.add(cano_smi)
+	if not next_step_structs:
+		st.warning("No structure selected or no prediction result.")
+		return
+	st.session_state["pathway"].append(next_step_structs)
+	st.session_state["current_step"] += 1
+	st.rerun()
+
+def save_mol_img(smiles, path, size=(120,120)):
+    import streamlit as st
+    st.warning(f"save_mol_img: {smiles} -> {path}")
+    mol = Chem.MolFromSmiles(smiles)
+    if mol is not None:
+        img = rdkit.Chem.Draw.MolToImage(mol, size=size)
+        img.save(path)
+        return True
+    st.warning("Invalid molecule！")
+    return False
+
+def img_to_base64(img_path):
+    with open(img_path, "rb") as f:
+        return base64.b64encode(f.read()).decode()
+
+def display_pathway_images():
+    img_dir = os.path.join("images", "pathway_imgs")
+    pathway = st.session_state["pathway"]
+    for step, structs in enumerate(pathway):
+        st.markdown(f"**Step {step+1}**")
+        cols = st.columns(len(structs))
+        for idx, struct in enumerate(structs):
+            node_id = f"S{step}_{idx}"
+            img_path = os.path.join(img_dir, f"{node_id}.png")
+            if not os.path.exists(img_path):
+                img_path = get_blank_img_path()
+            with cols[idx]:
+                st.image(img_path, caption=struct['smiles'], width=120)
+
+def draw_pathway_graph():
+    import graphviz
+    dot = graphviz.Digraph(format='svg')
+    pathway = st.session_state["pathway"]
+    init_mol = st.session_state.get("init_mol_smiles", None)
+    # 1. 添加Start节点
+    if init_mol:
+        dot.node("Start", label=f"START\n{init_mol}", shape="box", style="filled", fillcolor="#e0f7fa")
+    # 2. 添加第一步产物节点，并由Start指向它们
+    if pathway and len(pathway) > 0:
+        for idx, struct in enumerate(pathway[0]):
+            node_id = f"S0_{idx}"
+            label = f"{node_id}\n{struct['smiles']}" if struct['smiles'] else node_id
+            dot.node(node_id, label=label, shape="box")
+            if init_mol:
+                dot.edge("Start", node_id)
+    # 3. 后续步骤节点和边
+    for step, structs in enumerate(pathway):
+        if step == 0:
+            continue
+        for idx, struct in enumerate(structs):
+            node_id = f"S{step}_{idx}"
+            label = f"{node_id}\n{struct['smiles']}" if struct['smiles'] else node_id
+            dot.node(node_id, label=label, shape="box")
+            if struct.get("parent") is not None:
+                parent_id = f"S{step-1}_{struct['parent']}"
+                dot.edge(parent_id, node_id)
+    st.graphviz_chart(dot)
+
+def show_export_dialog():
+    import io
+    import graphviz
+    import pandas as pd
+    st.markdown("#### Export Results")
+    pathway = st.session_state["pathway"]
+    # 1. Export all product SMILES
+    all_smiles = []
+    for step, structs in enumerate(pathway):
+        for idx, struct in enumerate(structs):
+            all_smiles.append({"step": step, "idx": idx, "smiles": struct["smiles"], "score": struct["score"]})
+    df = pd.DataFrame(all_smiles)
+    smiles_txt = io.StringIO()
+    df.to_csv(smiles_txt, sep="\t", index=False, header=True)
+    smiles_txt.seek(0)
+    txt_btn, png_btn = st.columns([1,1])
+    txt_btn.download_button("Export all product SMILES (txt)", data=smiles_txt.getvalue(), file_name="all_products.txt", mime="text/plain")
+
+    # 2. Export degradation pathway graph (png)
+    dot = graphviz.Digraph(format="png")
+    for step, structs in enumerate(pathway):
+        for idx, struct in enumerate(structs):
+            node_id = f"S{step}_{idx}"
+            label = f"S{step}_{idx}\n{struct['smiles'][:16]}"
+            dot.node(node_id, label=label, shape="box", style="filled", fillcolor="#f8f8ff")
+            if step > 0 and struct.get("parent") is not None:
+                parent_id = f"S{step-1}_{struct['parent']}"
+                dot.edge(parent_id, node_id)
+    png_bytes = dot.pipe(format="png")
+    png_btn.download_button("Export degradation pathway graph (png)", data=png_bytes, file_name="pathway.png", mime="image/png")
+
+def run_pathway_prediction():
+	global Chem
+    # 初始化多步预测状态
+	if "pathway" not in st.session_state:
+		st.session_state["pathway"] = []  # 每步为list，每个结构为dict
+	if "current_step" not in st.session_state:
+		st.session_state["current_step"] = 0
+	if "finished" not in st.session_state:
+		st.session_state["finished"] = False
+
+	if st.session_state["current_step"] == 0 and not st.session_state["pathway"]:
+
+		st.markdown(f"✍Draw the target pollutant below:")
+		default_mol = "c1ccccc1"
+		poll = st_ketcher(default_mol, height=390)
+		st.markdown(f"**Current SMILES：** `{poll}`")
+		if poll == '':
+			st.warning('⚠️Please draw at least one molecular structure.')
+			st.stop()
+			
+		ros_smi = ros_smis[ros_name.index(ros_selct)]
+
+		ros_mol = Chem.MolFromSmiles(ros_smi) if ros_smi not in ["1O=O", "3OM*", "3DOM*"] else Chem.MolFromSmiles("O=O")
+		ros_atomsymbol = [atom.GetSymbol() for atom in ros_mol.GetAtoms()]
+		
+		methd_token = methd_tokens[acti_methd.index(methd_selct)]
+		pH = "".join(str(pH_value).split("."))
+		try:
+			cano_prec_mol = Chem.MolFromSmiles(prec)
+			cano_prec = Chem.MolToSmiles(cano_prec_mol)
+			prec_atomsymbol = [atom.GetSymbol() for atom in cano_prec_mol.GetAtoms()]
+
+		except:
+			st.warning("⚠️invalid precursors's SMILES, please check it again")
+			cano_prec = prec
+			prec_atomsymbol = ["C", "O"]
+
+		
+		try:
+			cano_pollu_mol = Chem.MolFromSmiles(poll)
+			cano_pollu = Chem.MolToSmiles(cano_pollu_mol)
+			pollu_atomsymbol = [atom.GetSymbol() for atom in cano_pollu_mol.GetAtoms()]
+			st.session_state["init_mol_smiles"] = cano_pollu  # 保存母体SMILES
+		except:
+			st.warning("⚠️invalid pollutant SMILES, please check it again")
+			st.stop()
+		reactant = cano_pollu + "." + ros_smi
+
+		# 在run_pathway_prediction初始预测时保存src_symbol
+		src_symbol = list(set(pollu_atomsymbol + ros_atomsymbol + prec_atomsymbol))
+		st.session_state['src_symbol'] = src_symbol
+
+		src = reactant+">"+cano_prec+"<"+methd_token+"_"+pH
+		input = smi_tokenize(src)
+		with open("src.txt", "w") as file:
+			file.write(input)
+		
+		if st.button("Start", key="start_predict"):
+			# 预测参数用默认值
+			model_select = "256"
+			from onmt.utils.parse import ArgumentParser
+			import onmt.opts as opts
+			parser_tsl = ArgumentParser(description="translate.py")
+			opts.config_opts(parser_tsl)
+			opts.translate_opts(parser_tsl)
+			args_tsl = ['-model', '', \
+						'-src', 'src.txt', \
+						'-output', 'predictions.txt', \
+						'-n_best', '5', \
+						'-beam_size', '10', \
+						'-max_length', '300', \
+						'-batch_size', '64']
+			opt_tsl = parser_tsl.parse_args(args_tsl)
+			ArgumentParser.validate_translate_opts(opt_tsl)
+			# 写入src.txt
+			from model_runner import predict_with_lock
+			# with open("src.txt", "w") as file:
+			# 	file.write(poll)
+			predict_with_lock(model_select, opt_tsl)
+			import pandas as pd
+			import numpy as np
+			from rdkit import Chem
+			from rdkit.Chem import Draw
+			dp_smis = pd.read_csv(opt_tsl.output, header=None)
+			confid = pd.read_csv(
+				opt_tsl.output.replace(".txt", "_confidence.csv"),
+				header=None, names=["confidence"]
+			)
+			smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
+			if len(smis_li) != 5:
+				smis_li += [""] * (5 - len(smis_li))
+			# 生成结构卡片信息
+			step_structs = []
+			# thresholds
+			# thresholds = [0.9, 0.36, 0.3, 0.33, 0.25]
+			previous_smiles = set([cano_pollu])  # 初始预测不需要全局去重，只需本步内去重
+			# st.warning(f"{previous_smiles}")
+			img_size = (120, 120)
+			for i in range(5):
+				smi_group = smis_li[i]
+				score = float(confid['confidence'][i]) if i < len(confid) else 0.0
+				thresh = thresholds[i] if i < len(thresholds) else thresholds[-1]
+				for single_smi in smi_group.split('.'):
+					single_smi = single_smi.strip()
+					cano_smi = canonicalize_smiles(single_smi)
+					if not cano_smi or cano_smi in previous_smiles:
+						continue
+					# 元素守恒筛选
+					if not check_atomsymbol(src_symbols=src_symbol, pro_smi=cano_smi):
+						continue
+					try:
+						mol = Chem.MolFromSmiles(cano_smi)
+						img = rdkit.Chem.Draw.MolToImage(mol, size=img_size) if mol else None
+					except:
+						img = None
+					selected = score >= thresh
+					step_structs.append({
+						"smiles": cano_smi,
+						"score": score,
+						"selected": selected,
+						"parent": None,
+						"img": img,
+						"top_idx": i+1
+					})
+					previous_smiles.add(cano_smi)
+			st.session_state["pathway"].append(step_structs)
+			st.session_state["current_step"] = 1
+			st.rerun()
+		st.stop()
+
+    # 结构卡片展示与选择
+	st.markdown("#### Current TPs")
+	display_structure_board()
+
+	# 新增：分子结构图片展示
+	st.markdown("#### Degradation pathway")
+	draw_pathway_graph()
+
+	# 关系线可视化
+	
+
+	# 操作按钮
+	col1, col2, col3, col4 = st.columns([1,1,1,1])
+	with col1:
+		if st.button("Continue", key="predict_next_step"):
+			predict_next_step()
+	with col2:
+		if st.button("End prediction", key="finish_prediction"):
+			st.session_state["finished"] = True
+	with col3:
+		# 返回上一步按钮
+		if st.session_state["current_step"] > 1:
+			if st.button("Undo", key="back_step"):
+				st.session_state["pathway"].pop()
+				st.session_state["current_step"] -= 1
+				st.rerun()
+		else:
+			st.button("Undo", key="back_step", disabled=True)
+	with col4:
+		if st.button("Reset all", key="reset_all"):
+			for key in ["pathway", "current_step", "finished", "ros_smi", "cano_prec", "methd_token", "pH"]:
+				if key in st.session_state:
+					del st.session_state[key]
+			st.rerun()
+
+	# 结束预测弹窗与导出
+	if st.session_state["finished"]:
+		st.success("Prediction finished，export results：")
+		show_export_dialog()
+
+# 保留原有run函数，后续迁移
 def run():
+	img_size = (120, 120)
 	st.subheader('🔬What Pollutant?')
 	default_mol = st.text_input("Please input the SMILES notation for the pollutant, e.g. 'c1ccccc1' for benzene", "c1ccccc1")
 	with st.expander("📌Show How to Get SMILES of Chemicals"):
 		st.write('You can get SMILES of any molecules from PubChem https://pubchem.ncbi.nlm.nih.gov/ by typing Chemical name or ACS number')
-	# # text input for manually input molecular SMILES
-	# molecule = st.text_input("molecular strcuture（SMILES）", default_smiles)
-	# Ketcher  molecule editor
+
 	st.markdown(f"✍Or manually draw the target pollutant below:")
-	# ketcher_html = """
-	# <iframe src="https://lifescience.opensource.epam.com/ketcher/" width="800" height="600" style="background-color: #1e1e1e;"></iframe>
-	# """
-	
-	# poll = st.components.v1.html(ketcher_html, height=600)
+
 	
 	poll = st_ketcher(default_mol,height=390)
 	# Showing molecule SMILES from editor
@@ -440,17 +843,17 @@ def run():
 		cano_prec_mol = Chem.MolFromSmiles(prec)
 		cano_prec = Chem.MolToSmiles(cano_prec_mol)
 		prec_atomsymbol = [atom.GetSymbol() for atom in cano_prec_mol.GetAtoms()]
-		# cano_prec = Chem.MolToSmiles(Chem.MolFromSmiles(prec))
+
 	except:
 		st.warning("⚠️invalid precursors's SMILES, please check it again")
 		cano_prec = prec
-		# st.stop()
+
 	
 	try:
 		cano_pollu_mol = Chem.MolFromSmiles(poll)
 		cano_pollu = Chem.MolToSmiles(cano_pollu_mol)
 		pollu_atomsymbol = [atom.GetSymbol() for atom in cano_pollu_mol.GetAtoms()]
-		# cano_pollu = Chem.MolToSmiles(Chem.MolFromSmiles(poll))
+
 	except:
 		st.warning("⚠️invalid pollutant SMILES, please check it again")
 		st.stop()
@@ -465,119 +868,20 @@ def run():
 	
 	if cols_btn[0].button('Run'):
 		if cols_btn[-1].button('Stop'):
-			st.stop()
-		# if all([not(prec), not(ros_smi)]):
-		# 	st.warning("⚠️At least one of 'ROSs' and 'precursors' should be given, please check your input again")
-		# 	st.stop()
-		# model_path = download(model_select)
-		# message_container = st.empty()
-		# message_container.text("⚙️ Model version:TP-Transformer-%s"%(model_ver_collec[model_select] + "-dm-" + model_select))
-		# 创建一个空的容器
-		# placeholder = st.empty()
-		# with placeholder.container():
-		#     st.markdown("""
-		#         <div style="display: flex; justify-content: center; align-items: center; height: 150px;">
-		#             <div class="loader"></div>
-		#         </div>
-		#         <style>
-		#         .loader {
-		#           border: 8px solid #f3f3f3; /* Light gray */
-		#           border-top: 8px solid #00ff00; /* Green */
-		#           border-radius: 50%;
-		#           width: 70px;
-		#           height: 70px;
-		#           animation: spin 1s linear infinite;
-		#         }
-		
-		#         @keyframes spin {
-		#           0% { transform: rotate(0deg); }
-		#           100% { transform: rotate(360deg); }
-		#         }
-		#         </style>
-		#     """, unsafe_allow_html=True)
-
-		    
-		#     st.markdown("<p style='text-align:center;'>predicting...</p>", unsafe_allow_html=True)
-		#     time.sleep(10)
-
-		# 创建空容器用于加载提示
-		# placeholder = st.empty()
-		# # 显示小型圆圈加载提示（嵌入式样式）
-		# with placeholder.container():
-		# 	st.markdown("""
-		# 	<div style="display: flex; align-items: center; font-size: 17px;">
-		# 	<div class="mini-loader" style="margin-right: 10px;"></div>
-		# 	<span><b>Predicting ...</b> <span style="color: #00dd00;"> </span> </span>
-		# 	</div>
-			
-		# 	<style>
-		# 	.mini-loader {
-		# 	border: 3px solid #3F4246;
-		# 	border-top: 3px solid #FF4E00;
-		# 	border-radius: 50%;
-		# 	width: 21px;
-		# 	height: 21px;
-		# 	animation: spin 0.8s linear infinite;
-		# 	}
-			
-		# 	@keyframes spin {
-		# 	0% { transform: rotate(0deg); }
-		# 	100% { transform: rotate(360deg); }
-		# 	}
-		# 	</style>
-		# 	""", unsafe_allow_html=True)
-
-
-		
-		# placeholder = st.empty()
-
-		# with placeholder.container():
-		# 	st.markdown(
-		# 	"""
-		# 	<div style="display: flex; align-items: center; font-size: 17px;">
-		# 	    <img src="https://raw.githubusercontent.com/dzh-xh/caches/main/img/predicting-4.gif" alt="loading" style="width: 32px; height: 32px; margin-right: 10px; margin-left: 0px;" />
-		# 	    <span><b>Predicting . . .</b></span>
-		# 	</div>
-		# 	""",
-		# 	unsafe_allow_html=True
-		# 	)
-
-
+			st.rerun()
 		parser_tsl = ArgumentParser(description="translate.py")
 		opts.config_opts(parser_tsl)
 		opts.translate_opts(parser_tsl)
 		args_tsl = ['-model', '', \
 			    '-src', 'src.txt', \
 			    '-output', 'predictions.txt', \
-			    '-n_best', '5', \
+			    '-n_best', '10', \
 			    '-beam_size', '10', \
 			    '-max_length', '300', \
 			    '-batch_size', '64']
 		opt_tsl = parser_tsl.parse_args(args_tsl)
 		ArgumentParser.validate_translate_opts(opt_tsl)
-		#logg1er = init_logger(opt_tsl.log_file)
-	#model_path = opt_tsl.models[0]
-		
-		# checkpoint = torch.load(model_path, map_location=lambda storage, loc: storage)
-		# vocab = checkpoint['vocab']
-		# translator = build_translator(opt_tsl, report_score=True)
-		# src_shards_tsl = split_corpus(opt_tsl.src, opt_tsl.shard_size) # list(islice(f, shard_size))
-		# tgt_shards_tsl = split_corpus(opt_tsl.tgt, opt_tsl.shard_size)
-		# shard_pairs_tsl = zip(src_shards_tsl, tgt_shards_tsl)
-		# for i, (src_shard_tsl, tgt_shard_tsl) in enumerate(shard_pairs_tsl): # 0, ([src], None)
-		# 	#logger.info("Translating shard %d." % i) # 
-		# 	translator.translate(
-		# 	    src=src_shard_tsl,
-		# 	    tgt=tgt_shard_tsl,
-		# 	    src_dir=opt_tsl.src_dir, #''
-		# 	    batch_size=opt_tsl.batch_size, # 64
-		# 	    batch_type=opt_tsl.batch_type, # sents
-		# 	    attn_debug=opt_tsl.attn_debug, # False
-		# 	    align_debug=opt_tsl.align_debug # False
-		# 	)
 
-		
-		# placeholder.empty()
 		predict_with_lock(model_select, opt_tsl)
 		st.success("Predicted Products:")
 		
@@ -587,19 +891,17 @@ def run():
 			header=None, names=["confidence"]
 		)
 		smis_li=[".".join(list(set(cano_smi("".join(dp_smi.split(" "))).split(".")))) for dp_smi in dp_smis[0]]
-		if len(smis_li) != 5:
-			smis_li += [""] * (5 - len(smis_li))
-		# recurr_list = []
-		for i in range(5):
+		if len(smis_li) != 10:
+			smis_li += [""] * (10 - len(smis_li))
+		if len(thresholds) < 10:
+			thresholds.update({i:0.1 for i in range(len(thresholds), 10)})
+		for i in range(10):
 			list_cache = list([cano_pollu])
-			# smils_i = smis_li[i].split(".")
-			# smis_li[i] = ".".join([smiles for smiles in smils_i if all([smiles not in list_cache, check_atomsymbol(src_symbol ,smiles)])])
+			
 			smis_li[i] = ".".join([smiles for smiles in smis_li[i].split(".") if all([smiles not in list_cache, check_atomsymbol(src_symbol, smiles)])])
 			
 
-		
-		
-		for i, smi in enumerate(smis_li[:5], start=1):
+		for i, smi in enumerate(smis_li, start=1):
 			color = "#00ff00" if confid['confidence'][i-1] >= np.float64(thresholds[i-1]) else "#ff9900"
 			unique_id = f"smi_{i}"
 			btn_id = f"btn_{i}"
@@ -700,22 +1002,21 @@ def run():
 			</script>
 			""", height=26)
    
-		Fig1_col,Fig2_col,Fig3_col,Fig4_col,Fig5_col, = st.columns([1]*5)
-		#Fig6_col, Fig7_col,Fig8_col,Fig9_col,Fig10_col, = st.columns([1]*10)
-		conf1_col,conf2_col,conf3_col,conf4_col,conf5_col, = st.columns([1]*5)
-		for i in range(1,6):
+		Fig_cols = st.columns([1]*10)
+		conf_cols = st.columns([1]*10)
+		for i in range(10):
 			try:
-				cano_pro = Chem.MolToSmiles(Chem.MolFromSmiles(smis_li[i-1]))
-				exec(f"top{i}_fig = Draw.MolToImage(Chem.MolFromSmiles(smis_li[i-1]))")
-				eval(f"Fig{i}_col").image(eval(f"top{i}_fig"), caption = f'TOP-{i}')
+				# cano_pro = Chem.MolToSmiles(Chem.MolFromSmiles(smis_li[i]))
+				fig = Draw.MolToImage(Chem.MolFromSmiles(smis_li[i]))
+				Fig_cols[i].image(fig, caption = f'TOP-{i+1}')
 			except:
-				eval(f"Fig{i}_col").image("invalsmi.jpg", caption = f'TOP-{i}', use_container_width=True)
+				Fig_cols[i].image(get_blank_img(img_size), caption = f'TOP-{i+1}', use_container_width=True)
 			# eval(f"conf{i}_col").text(f"confidence:{confid["confidence"][i-1]:5f}")
-			color = "#00ff00" if confid['confidence'][i-1] >= np.float64(thresholds[i-1]) else "#ff9900"
-			eval(f"conf{i}_col").markdown(
+			color = "#00ff00" if confid['confidence'][i] >= np.float64(thresholds[i]) else "#ff9900"
+			conf_cols[i].markdown(
 				f"""
 			    <div style='
-       				text-align: center;color:{color};font-family: monospace;'> confidence: {confid['confidence'][i-1]:.5f}
+       				text-align: center;color:{color};font-family: monospace;'> confidence: {confid['confidence'][i] * 100:.1f}%
        				</div>
 			    """,
 			unsafe_allow_html=True
@@ -769,5 +1070,6 @@ def run():
 	)
 	return
 if __name__ == "__main__":
-	run()
-	
+	run_func = run if prediction_mode == "single step" else run_pathway_prediction
+	run_func()
+	# run()
