@@ -1,0 +1,21 @@
+[browser]
+gatherUsageStats = false
+serverAddress = "localhost"
+
+[theme]
+primaryColor = "#FC6340"  # 主色调（按钮颜色）
+backgroundColor = "#000000"  # 主背景色（纯黑色）
+secondaryBackgroundColor = "#1a1a1a"  # 侧边栏等次要背景色
+base="dark"
+textColor="#ffffff"
+font="sans serif"
+
+[ui]
+hideTopBar = true
+
+[global]
+developmentMode = false      # 是否启用开发模式
+
+[client]
+displayEnabled = false
+
