@@ -275,28 +275,31 @@ with st.sidebar:
 		st.subheader('🌡️Enter the Reaction pH')
 		pH_value = st.text_input("Keep two decimal places","")
 	
-		st.subheader('⚖️Specify Probability Thresholds')
-		thed_cols1 = st.columns(2)
-		thed_cols2 = st.columns(2)
-		thed_cols3 = st.columns(2)
+		# st.subheader('⚖️Specify Probability Thresholds')
+		# thed_cols1 = st.columns(2)
+		# thed_cols2 = st.columns(2)
+		# thed_cols3 = st.columns(2)
 	
 		default_values = get_thred(ros_selct, methd_selct)
 		
 		thresholds = {}
-		
+
 		for i in range(5):
-			thred_cols = thed_cols1 if i < 2 else (thed_cols2 if i < 4 else thed_cols3)
-			j = i if i < 2 else (i-2 if i < 4 else i-4)
-			with thred_cols[j]:
-				thresholds[i] = st.number_input(
-				    label=f"top{i+1} threshold:",
-				    min_value=0.0,
-				    max_value=1.0,
-				    value=default_values[i],
-				    format="%.9f",
-				    step=1e-9,
-				    help=f"default: {default_values[i]:.9f}"
-				)
+			thresholds.updade({i:default_values[i]})
+		
+		# for i in range(5):
+		# 	thred_cols = thed_cols1 if i < 2 else (thed_cols2 if i < 4 else thed_cols3)
+		# 	j = i if i < 2 else (i-2 if i < 4 else i-4)
+		# 	with thred_cols[j]:
+		# 		thresholds[i] = st.number_input(
+		# 		    label=f"top{i+1} threshold:",
+		# 		    min_value=0.0,
+		# 		    max_value=1.0,
+		# 		    value=default_values[i],
+		# 		    format="%.9f",
+		# 		    step=1e-9,
+		# 		    help=f"default: {default_values[i]:.9f}"
+		# 		)
 
 	with st.expander("☎ Contact Developer"):
 		
