@@ -44,7 +44,7 @@ from rdkit.Chem import rdMolDescriptors
 this_year = datetime.datetime.today().year
 
 model_collec = {"256":"fine_tune_step_49320_aop_plus_photo_best.pt", "512": "fine_tune_step_44460_best-512.pt", "molecular_transformer":"molecular-transformer.pt"} 
-model_ver_collec = {"256":"20250608-1.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"}
+model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"}
 model_select = "256"
 def check_atomsymbol(src_symbols: list, pro_smi: str) -> bool:
 	try:
