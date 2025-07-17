@@ -285,7 +285,7 @@ with st.sidebar:
 		thresholds = {}
 
 		for i in range(5):
-			thresholds.updade({i:default_values[i]})
+			thresholds.update({i:default_values[i]})
 		
 		# for i in range(5):
 		# 	thred_cols = thed_cols1 if i < 2 else (thed_cols2 if i < 4 else thed_cols3)
