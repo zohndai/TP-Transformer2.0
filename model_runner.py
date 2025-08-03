@@ -41,6 +41,7 @@ def download_model_from_hgf(file_id: str, model_name: str,) -> str:
             repo_name = "zohndai/tp_transformer-oxi-photo"
             model_dir = hf_hub_download(repo_id=repo_name, filename=file_id, cache_dir=destination_dir)
             # gdown.download(url, model_path, quiet=True)
+            st.warning(f"{model_dir}")
             os.rename(model_dir, final_path)
             return final_path
         except (OSError, shutil.Error) as e:
