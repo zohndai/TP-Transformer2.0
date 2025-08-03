@@ -33,7 +33,7 @@ model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_
 def download_model_from_hgf(file_id: str, model_name: str,) -> str:
     destination_dir = 'models'
     os.makedirs(destination_dir, exist_ok=True)
-    final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/e7af71d1bf62a05567da22cdf4b28565f08e667d", f'{model_name}.pt')
+    final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/c95eb08fb254d7e324e33ad3ba51c284ed6f094c", f'{model_name}.pt')
 
     if not os.path.exists(final_path):
         # url = f'https://drive.google.com/uc?id={file_id}'
@@ -41,7 +41,7 @@ def download_model_from_hgf(file_id: str, model_name: str,) -> str:
             repo_name = "zohndai/tp_transformer-oxi-photo"
             model_dir = hf_hub_download(repo_id=repo_name, filename=file_id, cache_dir=destination_dir)
             # gdown.download(url, model_path, quiet=True)
-            st.warning(f"{model_dir}")
+            # st.warning(f"{model_dir}")
             os.rename(model_dir, final_path)
             return final_path
         except (OSError, shutil.Error) as e:
