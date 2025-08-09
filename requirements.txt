@@ -1,4 +1,4 @@
-streamlit
+streamlit==1.40.1
 streamlit-ketcher
 gdown==5.2.0
 asttokens==2.0.5
@@ -57,3 +57,4 @@ win-inet-pton==1.1.0
 transformers
 huggingface_hub
 graphviz
+
