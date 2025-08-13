@@ -579,7 +579,7 @@ def display_pathway_images():
         cols = st.columns(len(structs))
         for idx, struct in enumerate(structs):
             node_id = f"S{step}_{idx}"
-            img_path = os.path.join(img_dir, f"{node_id}.png")
+            img_path = os.path.join(img_dir, f"{node_id}.pdf")
             if not os.path.exists(img_path):
                 img_path = get_blank_img_path()
             with cols[idx]:
@@ -633,7 +633,7 @@ def show_export_dialog():
     txt_btn.download_button("Export all product SMILES (txt)", data=smiles_txt.getvalue(), file_name="all_products.txt", mime="text/plain")
 
     # 2. Export degradation pathway graph (png)
-    dot = graphviz.Digraph(format="png")
+    dot = graphviz.Digraph(format="pdf")
     for step, structs in enumerate(pathway):
         for idx, struct in enumerate(structs):
             node_id = f"S{step}_{idx}"
@@ -642,8 +642,8 @@ def show_export_dialog():
             if step > 0 and struct.get("parent") is not None:
                 parent_id = f"S{step-1}_{struct['parent']}"
                 dot.edge(parent_id, node_id)
-    png_bytes = dot.pipe(format="png")
-    png_btn.download_button("Export degradation pathway graph (png)", data=png_bytes, file_name="pathway.png", mime="image/png")
+    png_bytes = dot.pipe(format="pdf")
+    png_btn.download_button("Export degradation pathway graph (png)", data=png_bytes, file_name="pathway.pdf", mime="image/pdf")
 
 def run_pathway_prediction():
 	global Chem
