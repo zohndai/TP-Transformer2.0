@@ -643,7 +643,7 @@ def show_export_dialog():
                 parent_id = f"S{step-1}_{struct['parent']}"
                 dot.edge(parent_id, node_id)
     png_bytes = dot.pipe(format="pdf")
-    png_btn.download_button("Export degradation pathway graph (png)", data=png_bytes, file_name="pathway.pdf", mime="image/pdf")
+    png_btn.download_button("Export degradation pathway graph (pdf)", data=png_bytes, file_name="pathway.pdf", mime="image/pdf")
 
 def run_pathway_prediction():
 	global Chem
