@@ -637,7 +637,7 @@ def show_export_dialog():
     for step, structs in enumerate(pathway):
         for idx, struct in enumerate(structs):
             node_id = f"S{step}_{idx}"
-            label = f"S{step}_{idx}\n{struct['smiles'][:16]}"
+            label = f"S{step}_{idx}\n{struct['smiles'][:]}"
             dot.node(node_id, label=label, shape="box", style="filled", fillcolor="#f8f8ff")
             if step > 0 and struct.get("parent") is not None:
                 parent_id = f"S{step-1}_{struct['parent']}"
