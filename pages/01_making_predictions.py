@@ -7,7 +7,7 @@ import numpy as np
 import rdkit
 from rdkit import Chem
 from rdkit.Chem import AllChem, Draw
-
+from get_AD import get_AD
 import torch
 import os
 import tempfile
