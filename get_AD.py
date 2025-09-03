@@ -49,4 +49,4 @@ def get_AD(smi):
           In_AD = "Yes (In the training set!)"
   else:
       In_AD = "NO"
-  return IN_AD
+  return In_AD
