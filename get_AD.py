@@ -3,8 +3,6 @@ import numpy as np
 from rdkit import Chem
 from rdkit.Chem import AllChem
 from rdkit import DataStructs
-import matplotlib.pyplot as plt
-import seaborn as sns
 import pandas as pd
 from collections import Counter
 
