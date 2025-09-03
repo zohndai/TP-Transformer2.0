@@ -660,7 +660,7 @@ def run_pathway_prediction():
 		st.markdown(f"✍Draw the target pollutant below:")
 		default_mol = "c1ccccc1"
 		poll = st_ketcher(default_mol, height=390)
-		st.markdown(f"**Current SMILES：** `{poll}`")
+		st.markdown(f"**Current SMILES：** `{poll}`       **In AD: ** `{get_AD(poll)}`")
 		if poll == '':
 			st.warning('⚠️Please draw at least one molecular structure.')
 			st.stop()
@@ -830,7 +830,7 @@ def run():
 	
 	poll = st_ketcher(default_mol,height=390)
 	# Showing molecule SMILES from editor
-	st.markdown(f"**Current SMILES：** `{poll}`")
+	st.markdown(f"**Current SMILES：** `{poll}`   **In AD: ** `{get_AD(poll)}`")
 
 	if poll =='':
 		st.warning('⚠️Provide at least one molecular compound.')
