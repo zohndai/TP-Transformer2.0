@@ -47,5 +47,6 @@ def get_AD(smi):
       In_AD = "Yes"
       if reach_similarities == 1:
           In_AD = "Yes (In the training set!)"
-  else In_AD = "NO"
+  else:
+      In_AD = "NO"
   return IN_AD
