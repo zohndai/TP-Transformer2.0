@@ -44,7 +44,7 @@ def get_AD(smi):
   # -------------------------
   AD_THRESHOLD = 0.6
   if reach_similarities >= AD_THRESHOLD:
-      In_AD = "Yes-{.2f}".format(srtr(reach_similarities))
+      In_AD = "Yes-{.2f}".format(str(reach_similarities))
       if reach_similarities == 1:
           In_AD = "Yes-{.2f} (In the training set!)".format(str(reach_similarities))
   else:
