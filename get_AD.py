@@ -43,5 +43,9 @@ def get_AD(smi):
   # 6. 设定 AD 阈值（如0.6）并标记是否在应用域内
   # -------------------------
   AD_THRESHOLD = 0.6
-  IN_AD = True if reach_similarities >= AD_THRESHOLD else False
+  if reach_similarities >= AD_THRESHOLD:
+      In_AD = "Yes"
+      if reach_similarities == 1:
+          In_AD = "Yes (In the training set!)"
+  else In_AD = "NO"
   return IN_AD
