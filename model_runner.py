@@ -33,7 +33,7 @@ model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_
 def download_model_from_hgf(file_id: str, model_name: str,) -> str:
     destination_dir = 'models'
     os.makedirs(destination_dir, exist_ok=True)
-    final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/c95eb08fb254d7e324e33ad3ba51c284ed6f094c", f'{model_name}.pt')
+    final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/e41b8da008c5aed9a1214fee104220e93a2346a6", f'{model_name}.pt')
 
     if not os.path.exists(final_path):
         # url = f'https://drive.google.com/uc?id={file_id}'
