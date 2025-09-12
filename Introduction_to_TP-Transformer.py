@@ -1154,7 +1154,7 @@ st.markdown(
             </a>
         </div>
         <div style="display: flex; align-items: center; gap: 0.5rem; justify-content: center;">
-            <p style="margin-top:1rem; margin-right:0; font-size: 0.9rem; color: rgba(255,255,255,0.6);">© 2024-{this_year} 戴振华(Zhenhua Dai). All rights reserved. | </p>
+            <p style="margin-top:1rem; margin-right:0; font-size: 0.9rem; color: rgba(255,255,255,0.6);">© 2024-{this_year} 华东师范大学-水污染控制化学课题组. All rights reserved. | </p>
             <a href="#"
                 class="privacy-link" 
                 style="font-size: 0.9rem !important; color: rgba(255,255,255,0.6); text-decoration: none;">
@@ -1194,3 +1194,4 @@ st.markdown(
 # )
 
     #components.html(particles_js, height=400, scrolling=False)
+
