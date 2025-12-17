@@ -1671,7 +1671,6 @@ COC(=O)C(Cc1ccccc1)NC(=O)/C(CC(=O)O)=N/Cl
 COC(=O)C(Cc1ccccc1)NC(=O)C(CC(=O)O)NCl
 COc1ccc(C(=O)c2ccc(O)cc2)c(O)c1
 COc1ccc2c(=O)c3ccccc3oc2c1
-CCCCC(CC)COC(=O)/C=C/c1ccc(OC)cc1
 COc1ccc(/C=C/C(=O)O)cc1
 O=C(c1ccccc1)c1ccc(O)cc1O
 CCCCC(CC)COC(=O)/C=C/c1ccc(OC)c(O)c1
@@ -2642,3 +2641,4 @@ C=C(/N=C(\N=O)c1ncccc1C(=O)O)C(C)C
 CC(C)c1ccc(NC(=O)NCO)cc1
 O=C(O)c1ccccc1C(=O)c1ccccc1
 OCc1ccco1
+
