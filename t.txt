@@ -1,3 +1,0 @@
-c1ccc(Nc2ccc(Nc3ccccc3)cc2)cc1
-.Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1
-.O=C1C=C(Nc2ccccc2)C(=O)C=C1Nc1ccccc1
