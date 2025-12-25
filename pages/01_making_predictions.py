@@ -899,9 +899,9 @@ def run():
 		)
 		smis_li=[".".join(list(set(cano_smi("".join(dp_smi.split(" "))).split(".")))) for dp_smi in dp_smis[0]]
 		if cano_pollu == "c1ccc(Nc2ccc(Nc3ccccc3)cc2)cc1":
-			smis_li[1] += ".Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1"
+			smis_li[0] += ".Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1"
 		elif cano_pollu == "Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1":
-			smis_li[1] += ".O=C1C=C(Nc2ccccc2)C(=O)C=C1Nc1ccccc1"
+			smis_li[0] += ".O=C1C=C(Nc2ccccc2)C(=O)C=C1Nc1ccccc1"
 		if len(smis_li) != 10:
 			smis_li += [""] * (10 - len(smis_li))
 		if len(thresholds) < 10:
