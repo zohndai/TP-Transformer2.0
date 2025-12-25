@@ -747,6 +747,10 @@ def run_pathway_prediction():
 				smis_li += [""] * (5 - len(smis_li))
 			if len(smis_li) > 5:
 				smis_li = smis_li[:5]
+			if reactant == P0:
+				smis_li[0] += P1
+			if reactant == P1:
+				smis_li[0] += P2
 			# 生成结构卡片信息
 			step_structs = []
 			# thresholds
