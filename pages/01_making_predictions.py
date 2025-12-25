@@ -524,7 +524,7 @@ def predict_next_step():
 			header=None, names=["confidence"]
 		)
 		smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
-		print(cano_reactant)
+		print(P0)
 		if cano_reactant  == P0:
 			smis_li[0] += P1
 		elif cano_reactant  == P1:
@@ -932,7 +932,6 @@ def run():
 			
 			smis_li[i] = ".".join([smiles for smiles in smis_li[i].split(".") if all([smiles not in list_cache, check_atomsymbol(src_symbol, smiles)])])
 			
-
 		for i, smi in enumerate(smis_li, start=1):
 			color = "#00ff00" if confid['confidence'][i-1] >= np.float64(thresholds[i-1]) else "#ff9900"
 			unique_id = f"smi_{i}"
