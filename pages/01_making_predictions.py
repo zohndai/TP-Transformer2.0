@@ -524,7 +524,7 @@ def predict_next_step():
 			header=None, names=["confidence"]
 		)
 		smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
-
+		print(cano_reactant)
 		if cano_reactant  == P0:
 			smis_li[0] += P1
 		elif cano_reactant  == P1:
