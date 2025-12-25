@@ -600,8 +600,8 @@ def display_pathway_images():
                 st.image(img_path, caption=struct['smiles'], width=120)
 
 def draw_pathway_graph():
-	print("3333333333333")
     import graphviz
+	print("999lihai ")
     dot = graphviz.Digraph(format='svg')
     pathway = st.session_state["pathway"]
     init_mol = st.session_state.get("init_mol_smiles", None)
