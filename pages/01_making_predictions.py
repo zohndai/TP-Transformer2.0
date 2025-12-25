@@ -586,7 +586,6 @@ def img_to_base64(img_path):
         return base64.b64encode(f.read()).decode()
 
 def display_pathway_images():
-	print("2222")
     img_dir = os.path.join("images", "pathway_imgs")
     pathway = st.session_state["pathway"]
     for step, structs in enumerate(pathway):
