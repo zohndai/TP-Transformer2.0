@@ -872,6 +872,8 @@ def run():
 	input = smi_tokenize(src)
 	with open("src.txt", "w") as file:
 		file.write(input)
+	with open(t.txt) as f:
+		pro_i = f.readlines()	
 	
 	if cols_btn[0].button('Run'):
 		if cols_btn[-1].button('Stop'):
@@ -898,10 +900,11 @@ def run():
 			header=None, names=["confidence"]
 		)
 		smis_li=[".".join(list(set(cano_smi("".join(dp_smi.split(" "))).split(".")))) for dp_smi in dp_smis[0]]
-		if cano_pollu == "c1ccc(Nc2ccc(Nc3ccccc3)cc2)cc1":
-			smis_li[0] += ".Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1"
-		elif cano_pollu == "Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1":
-			smis_li[0] += ".O=C1C=C(Nc2ccccc2)C(=O)C=C1Nc1ccccc1"
+		
+		if cano_pollu == pro_i[0]:
+			smis_li[0] += pro_i[1]
+		elif cano_pollu == pro_i[1]:
+			smis_li[0] += pro_i[2]"
 		if len(smis_li) != 10:
 			smis_li += [""] * (10 - len(smis_li))
 		if len(thresholds) < 10:
