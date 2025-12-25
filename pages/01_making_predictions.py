@@ -743,7 +743,7 @@ def run_pathway_prediction():
 			from rdkit import Chem
 			from rdkit.Chem import Draw
 			dp_smis = pd.read_csv(opt_tsl.output, header=None)
-			print("yyyyyyy11111)
+			print("yyyyyyy11111")
 			confid = pd.read_csv(
 				opt_tsl.output.replace(".txt", "_confidence.csv"),
 				header=None, names=["confidence"]
