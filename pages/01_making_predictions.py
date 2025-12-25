@@ -872,7 +872,7 @@ def run():
 	input = smi_tokenize(src)
 	with open("src.txt", "w") as file:
 		file.write(input)
-	mf = pd.read_csv("t.txt")
+	mf = pd.read_csv("t.txt", header=None)
 	print(mf)
 	pro_i = mf
 	print(pro_i)
