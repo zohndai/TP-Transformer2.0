@@ -874,7 +874,7 @@ def run():
 		file.write(input)
 	mf = pd.read_csv("t.txt")
 	print(mf)
-	pro_i = mf[0]
+	pro_i = mf
 	print(pro_i)
 	
 	if cols_btn[0].button('Run'):
