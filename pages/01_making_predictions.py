@@ -519,6 +519,7 @@ def predict_next_step():
 		ArgumentParser.validate_translate_opts(opt_tsl)
 		predict_with_lock(model_select, opt_tsl)
 		dp_smis = pd.read_csv(opt_tsl.output, header=None)
+		print("yyy33333")
 		confid = pd.read_csv(
 			opt_tsl.output.replace(".txt", "_confidence.csv"),
 			header=None, names=["confidence"]
@@ -742,6 +743,7 @@ def run_pathway_prediction():
 			from rdkit import Chem
 			from rdkit.Chem import Draw
 			dp_smis = pd.read_csv(opt_tsl.output, header=None)
+			print("yyyyyyy11111)
 			confid = pd.read_csv(
 				opt_tsl.output.replace(".txt", "_confidence.csv"),
 				header=None, names=["confidence"]
@@ -911,6 +913,7 @@ def run():
 		st.success("Predicted Products:")
 		
 		dp_smis = pd.read_csv(opt_tsl.output,header=None)
+		print("yyy22222")
 		confid = pd.read_csv(
 			opt_tsl.output.replace(".txt", "_confidence.csv"),
 			header=None, names=["confidence"]
