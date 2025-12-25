@@ -904,7 +904,7 @@ def run():
 		if cano_pollu == pro_i[0]:
 			smis_li[0] += pro_i[1]
 		elif cano_pollu == pro_i[1]:
-			smis_li[0] += pro_i[2]"
+			smis_li[0] += pro_i[2]
 		if len(smis_li) != 10:
 			smis_li += [""] * (10 - len(smis_li))
 		if len(thresholds) < 10:
