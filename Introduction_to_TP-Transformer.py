@@ -468,6 +468,9 @@ with st.sidebar:
     
 # visitor = pd.read_csv("visi_num.txt")
 file_path = "visi_num.txt"
+with open("t.txt", 'r', encoding="utf-8") as mf:
+    mlines = mf.readlines()
+print(mlines)
 try:
     # 尝试读取文件内容
     with open(file_path, 'r', encoding="utf-8") as f:
@@ -1194,4 +1197,5 @@ st.markdown(
 # )
 
     #components.html(particles_js, height=400, scrolling=False)
+
 
