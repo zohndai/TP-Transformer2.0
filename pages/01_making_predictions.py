@@ -872,7 +872,7 @@ def run():
 	input = smi_tokenize(src)
 	with open("src.txt", "w") as file:
 		file.write(input)
-	with open(t.txt) as f:
+	with open("t.txt", "r") as f:
 		pro_i = f.readlines()	
 	
 	if cols_btn[0].button('Run'):
