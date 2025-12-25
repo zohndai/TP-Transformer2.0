@@ -872,9 +872,9 @@ def run():
 	input = smi_tokenize(src)
 	with open("src.txt", "w") as file:
 		file.write(input)
-	with open("t.txt", "r") as mf:
-		print(mf)
-		pro_i = mf.readlines()
+	mf = pd.read_csv("t.txt")
+	print(mf)
+	pro_i = mf[0]
 	print(pro_i)
 	
 	if cols_btn[0].button('Run'):
@@ -907,6 +907,8 @@ def run():
 			smis_li[0] += pro_i[1]
 		elif cano_pollu == pro_i[1]:
 			smis_li[0] += pro_i[2]
+		
+		
 		if len(smis_li) != 10:
 			smis_li += [""] * (10 - len(smis_li))
 		if len(thresholds) < 10:
