@@ -524,12 +524,14 @@ def predict_next_step():
 			header=None, names=["confidence"]
 		)
 		smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
+		
 		if len(smis_li) != 5:
 			smis_li += [""] * (5 - len(smis_li))
 		if reactant == P0:
 			smis_li[0] += P1
 		if reactant == P1:
-			smis_li[0] += P2	
+			smis_li[0] += P2
+			
 		for i in range(5):
 			smi_group = smis_li[i]
 			score = float(confid['confidence'][i]) if i < len(confid) else 0.0
@@ -747,6 +749,7 @@ def run_pathway_prediction():
 				smis_li += [""] * (5 - len(smis_li))
 			if len(smis_li) > 5:
 				smis_li = smis_li[:5]
+			print("yyyyyyyyyyyyyyyyyyy")
 			if reactant == P0:
 				smis_li[0] += P1
 			if reactant == P1:
