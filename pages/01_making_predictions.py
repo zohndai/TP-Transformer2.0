@@ -445,6 +445,7 @@ def get_all_previous_smiles():
     return all_smiles
 
 def predict_next_step():
+	print("1111")
 	import pandas as pd
 	from rdkit import Chem
 	from rdkit.Chem import Draw
@@ -585,6 +586,7 @@ def img_to_base64(img_path):
         return base64.b64encode(f.read()).decode()
 
 def display_pathway_images():
+	print("2222")
     img_dir = os.path.join("images", "pathway_imgs")
     pathway = st.session_state["pathway"]
     for step, structs in enumerate(pathway):
@@ -599,6 +601,7 @@ def display_pathway_images():
                 st.image(img_path, caption=struct['smiles'], width=120)
 
 def draw_pathway_graph():
+	print("3333333333333")
     import graphviz
     dot = graphviz.Digraph(format='svg')
     pathway = st.session_state["pathway"]
@@ -659,6 +662,7 @@ def show_export_dialog():
     png_btn.download_button("Export degradation pathway graph (pdf)", data=png_bytes, file_name="pathway.pdf", mime="image/pdf")
 
 def run_pathway_prediction():
+	print("44444444444444")
 	global Chem
     # 初始化多步预测状态
 	if "pathway" not in st.session_state:
@@ -840,6 +844,7 @@ def run_pathway_prediction():
 
 # 保留原有run函数，后续迁移
 def run():
+	print("000000000000000000")
 	img_size = (120, 120)
 	st.subheader('🔬What Pollutant?')
 	default_mol = st.text_input("Please input the SMILES notation for the pollutant, e.g. 'c1ccccc1' for benzene", "c1ccccc1")
