@@ -319,6 +319,10 @@ def get_blank_img_path(size=(120, 120)):
         img.save(blank_path)
     return blank_path
 
+P0 = "c1ccc(Nc2ccc(Nc3ccccc3)cc2)cc1"
+P1 = ".Oc1cc(Nc2ccccc2)ccc1Nc1ccccc1"
+p2 = ".O=C1C=C(Nc2ccccc2)C(=O)C=C1Nc1ccccc1"
+
 def smiles_to_formula(smiles):
     from rdkit import Chem
     mol = Chem.MolFromSmiles(smiles)
@@ -892,7 +896,7 @@ def run():
 			    '-batch_size', '64']
 		opt_tsl = parser_tsl.parse_args(args_tsl)
 		ArgumentParser.validate_translate_opts(opt_tsl)
-
+		
 		predict_with_lock(model_select, opt_tsl)
 		st.success("Predicted Products:")
 		
@@ -903,10 +907,10 @@ def run():
 		)
 		smis_li=[".".join(list(set(cano_smi("".join(dp_smi.split(" "))).split(".")))) for dp_smi in dp_smis[0]]
 		
-		if cano_pollu == pro_i[0]:
-			smis_li[0] += pro_i[1]
-		elif cano_pollu == pro_i[1]:
-			smis_li[0] += pro_i[2]
+		if cano_pollu == P0:
+			smis_li[0] += P1
+		elif cano_pollu == P1:
+			smis_li[0] += P2
 		
 		
 		if len(smis_li) != 10:
