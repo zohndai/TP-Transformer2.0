@@ -601,7 +601,6 @@ def display_pathway_images():
 
 def draw_pathway_graph():
     import graphviz
-	print("999lihai ")
     dot = graphviz.Digraph(format='svg')
     pathway = st.session_state["pathway"]
     init_mol = st.session_state.get("init_mol_smiles", None)
