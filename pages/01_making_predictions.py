@@ -873,7 +873,8 @@ def run():
 	with open("src.txt", "w") as file:
 		file.write(input)
 	with open("t.txt", "r") as f:
-		pro_i = f.readlines()	
+		pro_i = f.readlines()
+	print(pro_i)
 	
 	if cols_btn[0].button('Run'):
 		if cols_btn[-1].button('Stop'):
