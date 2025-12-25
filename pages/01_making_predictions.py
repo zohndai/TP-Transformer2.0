@@ -747,9 +747,9 @@ def run_pathway_prediction():
 				header=None, names=["confidence"]
 			)
 			smis_li = [". ".join(list(set("".join(dp_smi.split(" ")).split(".")))) for dp_smi in dp_smis[0]]
-			if reactant == P0:
+			if cano_pollu == P0:
 				smis_li[0] += P1
-			elif reactant == P1:
+			elif cano_pollu == P1:
 				smis_li[0] += P2
 			
 			if len(smis_li) < 5:
