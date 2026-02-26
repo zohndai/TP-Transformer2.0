@@ -256,8 +256,8 @@ with st.sidebar:
 			show_video("https://www.bilibili.com/video/BV1FDKEzXEBD/?vd_source=3d9cc17a55b86c61b508fd2d611b27b3")
 	with st.expander("🛠 Prediction Parameters"):
 		# model_select=st.selectbox("🎲Select Model Dimension",("256", "512", "molecular_transformer"), 0)
-		prediction_mode =st.selectbox("🎲Select Prediction mode",("single step", "multi-step"), 0)
-		st.subheader('💥Select ROSs that Drive Pollutant Degradation')
+		prediction_mode =st.selectbox("Select Prediction mode",("single step", "multi-step"), 0)
+		st.subheader('Select ROSs that Drive Pollutant Degradation')
 		ros_selct=st.selectbox('What ROSs? If not Sure, Select "Unknown"', ('HO∙','¹O₂','O₃','SO₄∙⁻','O₂∙⁻','3DOM*','MnO₄⁻','HOCl','Fe(VI)',\
 		'Cl∙','ClO⁻','CO₃∙⁻','HFe(VI)','Cl₂','NO₂∙','Cl₂∙⁻','C₂H₃O₃∙','Cu(III)','C₃H₅O₂∙', \
 		'NO∙','Fe(V)','Mn(III)', 'Fe(IV)','HSO₄∙','Mn(V)','ClO∙','O₂','BrO⁻',\
@@ -265,14 +265,14 @@ with st.sidebar:
 		'IO₄⁻','Mn₂O₂','HNCl','Br₂','ClO₂∙','NO₃∙','I∙','HO₂⁻','HCO₃∙',\
 		'S₂O₈∙⁻','SO₃∙⁻','IO₃⁻','Fe(III)','NO₂⁺','HOI', 'O', "Unkown"))
 		
-		st.subheader('🧪Which Precursors Generate ROSs')
+		st.subheader('Which Precursors Generate ROSs')
 		prec = st.text_input("Please enter the SMILES notation for the precursor(s), including the parent oxidant and any activator (if applicable), e.g. 'OO.[Fe+2]' for the fenton reagent H2O2/Fe2+, if not sure, leave this field blank", "")
 
-		st.subheader("⚡What Energy Input")
+		st.subheader("What Energy Input")
 		methd_selct=st.selectbox("Please select the input energy for the ROSs generation",("UV light", "Heat", "Visible light", \
 			       "Microwave", "Electricity", "Ultrasound", "Sunlight", "Infrared", "No energy input"),8)
 		
-		st.subheader('🌡️Enter the Reaction pH')
+		st.subheader('Enter the Reaction pH')
 		pH_value = st.text_input("Keep two decimal places","")
 	
 		# st.subheader('⚖️Specify Probability Thresholds')
