@@ -676,7 +676,7 @@ def run_pathway_prediction():
 		default_mol = "c1ccccc1"
 		poll = st_ketcher(default_mol, height=390)
 		st.markdown(f"**Current SMILES：** `{poll}`")
-		st.markdown(f"**In AD：** `{get_AD(poll)}`")
+		# st.markdown(f"**In AD：** `{get_AD(poll)}`")
 		if poll == '':
 			st.warning('⚠️Please draw at least one molecular structure.')
 			st.stop()
