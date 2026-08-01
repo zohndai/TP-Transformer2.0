@@ -855,7 +855,7 @@ def run():
 	poll = st_ketcher(default_mol,height=390)
 	# Showing molecule SMILES from editor
 	st.markdown(f"**Current SMILES：** `{poll}`")
-	st.markdown(f"**In AD：** `{get_AD(poll)}`")
+	# st.markdown(f"**In AD：** `{get_AD(poll)}`")
 
 	if poll =='':
 		st.warning('⚠️Provide at least one molecular compound.')
