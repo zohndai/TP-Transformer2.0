@@ -12,6 +12,7 @@ import onmt.translate
 import streamlit as st
 from huggingface_hub import hf_hub_download
 import shutil
+from pathlib import Path
 
 # 全局锁和队列
 lock = threading.Lock()
@@ -29,11 +30,13 @@ MAX_WAIT_SECONDS = 150
 model_collec = {"256":"fine_tune_step_49320_aop_plus_photo_best.pt", "512": "fine_tune_step_44460_best-512.pt", "molecular_transformer":"molecular-transformer.pt"} 
 model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"} 
 
+
 @st.cache_data(show_spinner="Downloading model...")
 def download_model_from_hgf(
     file_id: str,
     model_name: str,
-    revision: str = "main") -> str:
+    revision: str = "main",
+) -> str:
     # file_id 是仓库中的文件路径，例如 "model.pt"，
     # 如果文件在子目录中，则应为 "checkpoints/model.pt"。
     # model_name 保留用于兼容原有调用和错误提示。
@@ -49,6 +52,10 @@ def download_model_from_hgf(
             raise FileNotFoundError(f"模型文件不存在：{final_path}")
 
         return final_path
+
+    except Exception as e:
+        st.error(f"模型 {model_name} 下载或定位失败：{e}")
+        raise
 # def download_model_from_hgf(file_id: str, model_name: str,) -> str:
 #     destination_dir = 'models'
 #     os.makedirs(destination_dir, exist_ok=True)
