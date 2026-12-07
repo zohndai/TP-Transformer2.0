@@ -33,8 +33,7 @@ model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_
 def download_model_from_hgf(
     file_id: str,
     model_name: str,
-    revision: str = "main",
-) -> str:
+    revision: str = "main") -> str:
     # file_id 是仓库中的文件路径，例如 "model.pt"，
     # 如果文件在子目录中，则应为 "checkpoints/model.pt"。
     # model_name 保留用于兼容原有调用和错误提示。
