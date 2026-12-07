@@ -30,27 +30,47 @@ model_collec = {"256":"fine_tune_step_49320_aop_plus_photo_best.pt", "512": "fin
 model_ver_collec = {"256":"20250608-2.0.0", "512": "20250508-1.1.0", "molecular_transformer":"Molecular-Transformer_MIT"} 
 
 @st.cache_data(show_spinner="Downloading model...")
-def download_model_from_hgf(file_id: str, model_name: str,) -> str:
-    destination_dir = 'models'
-    os.makedirs(destination_dir, exist_ok=True)
-    final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/e41b8da008c5aed9a1214fee104220e93a2346a6", f'{model_name}.pt')
+def download_model_from_hgf(
+    file_id: str,
+    model_name: str,
+    revision: str = "main",
+) -> str:
+    # file_id 是仓库中的文件路径，例如 "model.pt"，
+    # 如果文件在子目录中，则应为 "checkpoints/model.pt"。
+    # model_name 保留用于兼容原有调用和错误提示。
+    try:
+        final_path = hf_hub_download(
+            repo_id="zohndai/tp_transformer-oxi-photo",
+            filename=file_id,
+            cache_dir="models",
+            revision=revision,
+        )
 
-    if not os.path.exists(final_path):
-        # url = f'https://drive.google.com/uc?id={file_id}'
-        try:
-            repo_name = "zohndai/tp_transformer-oxi-photo"
-            model_dir = hf_hub_download(repo_id=repo_name, filename=file_id, cache_dir=destination_dir)
-            # gdown.download(url, model_path, quiet=True)
-            # st.warning(f"{model_dir}")
-            os.rename(model_dir, final_path)
-            return final_path
-        except (OSError, shutil.Error) as e:
-            st.warning(f"Loading or save model failed: {e}")
-        # 清理可能残留的文件
-            if os.path.exists(final_path):
-                os.remove(final_path)
-            raise
-    return final_path
+        if not Path(final_path).is_file():
+            raise FileNotFoundError(f"模型文件不存在：{final_path}")
+
+        return final_path
+# def download_model_from_hgf(file_id: str, model_name: str,) -> str:
+#     destination_dir = 'models'
+#     os.makedirs(destination_dir, exist_ok=True)
+#     final_path = os.path.join("models/models--zohndai--tp_transformer-oxi-photo/snapshots/e41b8da008c5aed9a1214fee104220e93a2346a6", f'{model_name}.pt')
+
+#     if not os.path.exists(final_path):
+#         # url = f'https://drive.google.com/uc?id={file_id}'
+#         try:
+#             repo_name = "zohndai/tp_transformer-oxi-photo"
+#             model_dir = hf_hub_download(repo_id=repo_name, filename=file_id, cache_dir=destination_dir)
+#             # gdown.download(url, model_path, quiet=True)
+#             # st.warning(f"{model_dir}")
+#             os.rename(model_dir, final_path)
+#             return final_path
+#         except (OSError, shutil.Error) as e:
+#             st.warning(f"Loading or save model failed: {e}")
+#         # 清理可能残留的文件
+#             if os.path.exists(final_path):
+#                 os.remove(final_path)
+#             raise
+#     return final_path
 
 @st.cache_resource(show_spinner="Loading model...")
 def load_tp_transformer_model(_opt, model_path: str):
